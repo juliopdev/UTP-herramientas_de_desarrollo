@@ -1,4 +1,4 @@
-# CI de BaaS Lite: instala, verifica (build) y prueba el proyecto en cada push y en cada PR hacia main
+# CI de BaaS Lite: instala, verifica (build), prueba y construye la imagen Docker en cada push y en cada PR hacia main
 name: CI
 
 on:
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22.x, 24.x]  # 22 = versión de Netlify, 24 = versión local del equipo
+        node: [22.x, 24.x]  # 22 = versión de la imagen Docker, 24 = versión local del equipo
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
@@ -29,3 +29,41 @@ jobs:
         run: npm run build
       - name: Ejecutar pruebas automáticas
         run: npm test
+
+  # Construye la imagen de Docker y comprueba que el contenedor arranca y responde /api/health.
+  # En un push a main, además publica la imagen en GitHub Container Registry (GHCR).
+  docker:
+    name: docker
+    needs: build-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write     # necesario para publicar la imagen en GHCR
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+      - name: Construir la imagen (docker build)
+        run: docker build -t baas-lite:ci .
+      - name: Ejecutar el contenedor (docker run, con PGlite)
+        run: docker run -d --name baas-lite -p 3000:3000 baas-lite:ci
+      - name: Esperar a que /api/health responda 200
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000/api/health; then echo; echo "Contenedor saludable"; exit 0; fi
+            sleep 2
+          done
+          echo "El contenedor no respondió a tiempo"; docker logs baas-lite; exit 1
+      - name: Estado y logs del contenedor (docker ps / docker logs)
+        if: always()
+        run: |
+          docker ps -a --filter name=baas-lite
+          docker logs baas-lite
+      - name: Publicar la imagen en GHCR (solo en main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag baas-lite:ci "$IMAGE:latest"
+          docker tag baas-lite:ci "$IMAGE:${GITHUB_SHA::7}"
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${GITHUB_SHA::7}"
