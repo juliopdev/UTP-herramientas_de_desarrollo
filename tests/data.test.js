@@ -7,7 +7,7 @@ before(async () => { srv = await startTestServer(); });
 after(async () => { await srv.close(); });
 
 test('GET /api/data/collections/:id/records lista los registros de la colección', async () => {
-  const col = await srv.request('POST', '/api/data/collections', { name: 'productos' });
+  const col = await srv.request('POST', '/api/data/collections', { tenantId: 'tenant-001', name: 'productos' });
   const id = col.json.data.id;
   await srv.request('POST', `/api/data/collections/${id}/records`, { data: { sku: 'A1' } });
   const { status, json } = await srv.request('GET', `/api/data/collections/${id}/records`);

@@ -4,9 +4,8 @@
   <select name="tenantId" class="campo">
     <% tenants.forEach(t => { %><option value="<%= t.id %>"><%= t.name %></option><% }) %>
   </select>
-  <input name="title" required placeholder="Título (ej. Consumo de noviembre)" class="campo">
-  <input name="storageMb" type="number" min="0" step="0.1" required placeholder="Almacenamiento (MB)" class="campo">
-  <input name="apiCalls" type="number" min="0" step="1" required placeholder="Llamadas a la API" class="campo">
+  <input name="title" placeholder="Título (ej. Consumo de noviembre)" class="campo">
+  <p class="text-xs text-slate-400">El almacenamiento y las llamadas a la API se miden automáticamente.</p>
   <button class="boton">Generar</button>
   <p data-msg class="text-xs text-rose-400"></p>
   <ul class="text-xs text-slate-400 space-y-1">

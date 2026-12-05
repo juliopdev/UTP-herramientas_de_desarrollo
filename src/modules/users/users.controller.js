@@ -1,72 +1,18 @@
-import { db, newId } from '../../db/index.js';
-import { users } from '../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { handle } from '../../errors.js';
+import { listUsers, createUser, updateUserRole } from './users.service.js';
 
+// Controladores de la API: las reglas viven en users.service.js
 export const usersController = {
-  // Listar usuarios
-  async list(req, res, next) {
-    try {
-      const { tenantId } = req.query;
-      const query = tenantId
-        ? db.select().from(users).where(eq(users.tenantId, tenantId))
-        : db.select().from(users);
-      const allUsers = await query;
-      res.json({ success: true, data: allUsers });
-    } catch (error) {
-      next(error); // lo responde el manejador central de errores
-    }
-  },
+  list: handle(async (req, res) => {
+    res.json({ success: true, data: await listUsers(req.query.tenantId) });
+  }),
 
-  // Crear nuevo usuario del tenant
-  async create(req, res, next) {
-    try {
-      const { tenantId, name, email, role } = req.body;
+  create: handle(async (req, res) => {
+    res.status(201).json({ success: true, data: await createUser(req.body) });
+  }),
 
-      // Validar unicidad de email por organización
-      if (email) {
-        const existing = await db.select().from(users)
-          .where(eq(users.email, email));
-        const duplicate = existing.find(u => u.tenantId === (tenantId || 'tenant-001'));
-        if (duplicate) {
-          return res.status(409).json({
-            success: false,
-            message: `El email ${email} ya está registrado en esta organización.`
-          });
-        }
-      }
-
-      const newUser = {
-        id: newId('usr'),
-        tenantId: tenantId || 'tenant-001',
-        name: name || 'Usuario Demo',
-        email: email || `user-${Date.now()}@example.com`,
-        role: role || 'viewer',
-        status: 'active',
-        createdAt: new Date()
-      };
-      await db.insert(users).values(newUser);
-      res.status(201).json({ success: true, data: newUser });
-    } catch (error) {
-      next(error); // lo responde el manejador central de errores
-    }
-  },
-
-  async updateRole(req, res, next) {
-    try {
-      const { id } = req.params;
-      const { role } = req.body;
-      const validRoles = ['admin', 'editor', 'viewer'];
-      if (!validRoles.includes(role)) {
-        return res.status(400).json({ success: false, message: 'Rol no válido' });
-      }
-      const existing = await db.select().from(users).where(eq(users.id, id));
-      if (existing.length === 0) {
-        return res.status(404).json({ success: false, message: 'Usuario no encontrado' });
-      }
-      await db.update(users).set({ role }).where(eq(users.id, id));
-      res.json({ success: true, message: `Rol actualizado a ${role}` });
-    } catch (error) {
-      next(error); // lo responde el manejador central de errores
-    }
-  },
+  updateRole: handle(async (req, res) => {
+    const user = await updateUserRole(req.params.id, req.body?.role);
+    res.json({ success: true, data: user, message: `Rol actualizado a ${user.role}` });
+  })
 };

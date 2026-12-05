@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { apiRouter } from './routes.js';
 import { authRouter, authenticate } from './auth.js';
+import { pgCode } from './errors.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -54,6 +55,10 @@ app.use((req, res) => {
 // Manejador central de errores: el detalle queda en el log del servidor; el cliente recibe un mensaje genérico
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
+  // Restricciones de PostgreSQL: único duplicado → 409; referencia inexistente → 404
+  const code = pgCode(err);
+  if (code === '23505') err = Object.assign(new Error('Ya existe un registro con esos datos.'), { status: 409 });
+  if (code === '23503') err = Object.assign(new Error('El registro relacionado no existe.'), { status: 404 });
   const status = err.status || err.statusCode || 500;
   if (status >= 500) console.error(`[ERROR] ${req.method} ${req.originalUrl}:`, err);
   const message = status === 400 && err.type === 'entity.parse.failed'
