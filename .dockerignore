@@ -1,0 +1,36 @@
+# Archivos que NO entran en la imagen de Docker (menos peso y nada de secretos)
+
+# Dependencias: se instalan dentro de la imagen con npm ci
+node_modules/
+
+# Secretos y configuración local: las variables se pasan con -e / --env-file o desde la plataforma
+.env
+.env.*
+!.env.example
+
+# Datos locales de PGlite y bases antiguas
+data/pglite/
+data/*.db*
+
+# Git, CI y documentación del equipo
+.git/
+.github/
+.documentations/
+.guias/
+.MVP_equipo/
+.new_project/
+.old_project/
+*.md
+
+# Pruebas, scripts de build y despliegue anterior (Netlify): no se usan en producción
+tests/
+scripts/
+netlify/
+netlify.toml
+
+# Archivos de Docker y del editor
+Dockerfile
+.dockerignore
+.vscode/
+.idea/
+*.log
