@@ -18,6 +18,13 @@ export async function listCollections(tenantId) {
   return tenantId ? query.where(eq(collections.tenantId, tenantId)) : query;
 }
 
+// Cantidad de registros por colección de una organización: { [collectionId]: total }
+export async function countRecordsByCollection(tenantId) {
+  const { rows } = await db.execute(sql`
+    select collection_id as id, count(*)::int as total from records where tenant_id = ${tenantId} group by collection_id`);
+  return Object.fromEntries(rows.map((r) => [r.id, r.total]));
+}
+
 export async function getCollection(id, scopeTenantId) {
   const [col] = await db.select().from(collections).where(eq(collections.id, id)).limit(1);
   if (!col) throw notFound('Colección no encontrada.');

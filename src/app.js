@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { apiRouter } from './routes.js';
 import { authRouter, authenticate } from './auth.js';
 import { pgCode } from './errors.js';
+import { pagesRouter, pageLocals } from './pages/pages.routes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -40,9 +41,11 @@ app.use((req, res, next) => {
 // Inicio y cierre de sesión (públicos) y, a partir de aquí, todo exige sesión o API key
 app.use('/', authRouter);
 app.use(authenticate);
+app.use(pageLocals);
 
-// Cargar rutas
+// Cargar rutas: API REST y páginas SSR del panel
 app.use('/', apiRouter);
+app.use('/', pagesRouter);
 
 // 404: JSON en la API y página propia en el resto
 app.use((req, res) => {
