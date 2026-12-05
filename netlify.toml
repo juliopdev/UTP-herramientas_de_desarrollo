@@ -1,20 +1,12 @@
-# Despliegue continuo de BaaS Lite en Netlify (rama de producción: main)
+# BaaS Lite ya no corre en Netlify: desde el Avance 4 se despliega como contenedor Docker en Render.
+# Netlify solo conserva la URL anterior (bass-lite.netlify.app) y la redirige con un 301 permanente.
 [build]
-  publish = "public"
-  command = "npm ci"
+  publish = "netlify"
+  command = "echo 'Sin build: el sitio redirige a Render'"
 
-[build.environment]
-  NODE_VERSION = "22"
-
-[functions]
-  directory = "netlify/functions"
-  node_bundler = "esbuild"
-  external_node_modules = ["@electric-sql/pglite", "ejs"]
-  included_files = ["views/**", "data/initialData.json"]
-
-# Todas las rutas (dashboard + API) las atiende la función Express
+# Cualquier ruta (panel o API) se redirige a la misma ruta en Render
 [[redirects]]
   from = "/*"
-  to = "/.netlify/functions/api"
-  status = 200
+  to = "https://baas-lite.onrender.com/:splat"
+  status = 301
   force = true
