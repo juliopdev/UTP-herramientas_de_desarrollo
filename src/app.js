@@ -3,7 +3,6 @@ import cors from 'cors';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { apiRouter } from './routes.js';
-import { seedDatabaseIfEmpty } from './db/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -21,9 +20,6 @@ app.set('views', path.join(__dirname, '..', 'views'));
 
 // Servir archivos estáticos
 app.use(express.static(path.join(__dirname, '..', 'public')));
-
-// Inicializar y sembrar base de datos si es necesario
-seedDatabaseIfEmpty();
 
 // Middleware de Métricas del Superadmin (JULIO PARIONA)
 app.use((req, res, next) => {

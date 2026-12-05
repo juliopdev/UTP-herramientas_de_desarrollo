@@ -1,7 +1,7 @@
 # Despliegue continuo de BaaS Lite en Netlify (rama de producción: main)
 [build]
   publish = "public"
-  command = "npm install --ignore-scripts && npm rebuild better-sqlite3"
+  command = "npm ci"
 
 [build.environment]
   NODE_VERSION = "22"
@@ -9,7 +9,7 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
-  external_node_modules = ["better-sqlite3", "ejs"]
+  external_node_modules = ["@electric-sql/pglite", "ejs"]
   included_files = ["views/**", "data/initialData.json"]
 
 # Todas las rutas (dashboard + API) las atiende la función Express

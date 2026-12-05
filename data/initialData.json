@@ -28,8 +28,42 @@
       "id": "col-001",
       "tenantId": "tenant-001",
       "name": "products",
-      "recordsCount": 12,
       "createdAt": "2026-07-14T12:00:00.000Z"
+    }
+  ],
+  "records": [
+    {
+      "id": "rec-001",
+      "collectionId": "col-001",
+      "tenantId": "tenant-001",
+      "data": {
+        "sku": "ACM-100",
+        "nombre": "Teclado mecánico",
+        "precio": 189.9,
+        "stock": 24
+      }
+    },
+    {
+      "id": "rec-002",
+      "collectionId": "col-001",
+      "tenantId": "tenant-001",
+      "data": {
+        "sku": "ACM-101",
+        "nombre": "Mouse inalámbrico",
+        "precio": 79.5,
+        "stock": 60
+      }
+    },
+    {
+      "id": "rec-003",
+      "collectionId": "col-001",
+      "tenantId": "tenant-001",
+      "data": {
+        "sku": "ACM-102",
+        "nombre": "Monitor 24 pulgadas",
+        "precio": 649.0,
+        "stock": 8
+      }
     }
   ],
   "users": [

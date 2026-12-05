@@ -1,4 +1,4 @@
-import { db } from '../../db/index.js';
+import { db, newId } from '../../db/index.js';
 import { users } from '../../db/schema.js';
 import { eq } from 'drizzle-orm';
 
@@ -36,13 +36,13 @@ export const usersController = {
       }
 
       const newUser = {
-        id: `usr-${Date.now()}`,
+        id: newId('usr'),
         tenantId: tenantId || 'tenant-001',
         name: name || 'Usuario Demo',
         email: email || `user-${Date.now()}@example.com`,
         role: role || 'viewer',
         status: 'active',
-        createdAt: new Date().toISOString()
+        createdAt: new Date()
       };
       await db.insert(users).values(newUser);
       res.status(201).json({ success: true, data: newUser });

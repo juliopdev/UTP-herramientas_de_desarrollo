@@ -1,5 +1,4 @@
-import fs from 'node:fs';
-import { db } from '../../db/index.js';
+import { db, dbInfo, pingDatabase, databaseSizeBytes } from '../../db/index.js';
 import { tenants, users, collections, reports } from '../../db/schema.js';
 import { config } from '../../config.js';
 
@@ -18,7 +17,8 @@ export const ownerController = {
         totalReports: allReports.length,
         activeTenants: allTenants.filter(t => t.status === 'active').length,
         systemStatus: 'Óptimo',
-        dbPath: config.dbPath,
+        dbEngine: dbInfo.engine,
+        dbHost: dbInfo.host,
         version: config.version
       };
 
@@ -44,9 +44,9 @@ export const ownerController = {
       const allUsers = await db.select().from(users);
       const allReports = await db.select().from(reports);
       const allCollections = await db.select().from(collections);
-      // Tamaño de BD leído en cada petición, no al arrancar el módulo
-      const dbStats = fs.existsSync(config.dbPath) ? fs.statSync(config.dbPath) : null;
-      const dbSizeBytes = dbStats ? dbStats.size : 0;
+      // Conexión comprobada con una consulta real y tamaño medido por PostgreSQL
+      const latencyMs = await pingDatabase();
+      const dbSizeBytes = await databaseSizeBytes();
       // Cálculo de tiempo activo formateado
       const uptimeSeconds = Math.floor(process.uptime());
       const hours = Math.floor(uptimeSeconds / 3600);
@@ -66,7 +66,7 @@ export const ownerController = {
           seconds: uptimeSeconds,
           formatted: uptimeFormatted
         },
-        database: 'connected',
+        database: { status: 'connected', engine: dbInfo.engine, latencyMs },
         metrics: {
           totalTenants: allTenants.length,
           activeTenants: activeTenantsCount,
@@ -78,7 +78,8 @@ export const ownerController = {
         }
       });
     } catch (error) {
-      res.status(500).json({ status: 'error', message: error.message });
+      console.error('Error en /api/health:', error);
+      res.status(503).json({ status: 'error', database: { status: 'unavailable' } });
     }
   }
 };

@@ -22,8 +22,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - name: Instalar dependencias
-        run: npm install
+          cache: npm        # reutiliza la caché según package-lock.json
+      - name: Instalar dependencias (versiones exactas del lockfile)
+        run: npm ci
       - name: Compilar (build)
         run: npm run build
       - name: Ejecutar pruebas automáticas

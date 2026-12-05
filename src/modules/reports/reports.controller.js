@@ -1,4 +1,4 @@
-import { db } from '../../db/index.js';
+import { db, newId } from '../../db/index.js';
 import { reports } from '../../db/schema.js';
 import { eq } from 'drizzle-orm';
 
@@ -23,13 +23,13 @@ export const reportsController = {
         return res.status(400).json({ success: false, message: 'storageMb y apiCalls son obligatorios y deben ser números positivos.' });
       }
       const newReport = {
-        id: `rep-${Date.now()}`,
+        id: newId('rep'),
         tenantId: tenantId || 'tenant-001',
         title: title || 'Reporte de Actividad',
         storageMb: storage,
         apiCalls: calls,
         status: 'generated',
-        createdAt: new Date().toISOString()
+        createdAt: new Date()
       };
       await db.insert(reports).values(newReport);
       res.status(201).json({ success: true, data: newReport });
