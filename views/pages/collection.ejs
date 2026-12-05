@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950">
+<head>
+  <%- include('../partials/head') %>
+</head>
+<body class="min-h-full flex flex-col font-sans antialiased text-slate-100">
+  <%- include('../partials/navbar') %>
+  <% const activa = tenant.status === 'active'; const fecha = (d) => new Date(d).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }); %>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <header class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div>
+        <a href="/tenants/<%= tenant.id %>" class="enlace text-xs">&larr; <%= tenant.name %></a>
+        <h1 class="text-2xl font-extrabold mt-1">Colección <span class="font-mono text-indigo-300"><%= collection.name %></span></h1>
+        <p class="text-sm text-slate-400"><%= records.length %> registro<%= records.length === 1 ? '' : 's' %> · <span class="font-mono"><%= collection.id %></span></p>
+      </div>
+      <form data-api="/api/data/collections/<%= collection.id %>" data-method="DELETE" data-redirect="/tenants/<%= tenant.id %>"
+            data-confirm="¿Eliminar la colección <%= collection.name %> y todos sus registros?">
+        <button type="submit" class="boton-peligro">Eliminar colección</button>
+      </form>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <!-- Alta de registro: el contenido es un documento JSON libre -->
+      <form data-api="/api/data/collections/<%= collection.id %>/records" class="tarjeta">
+        <h2 class="text-base font-bold">Nuevo registro</h2>
+        <label class="block space-y-1">
+          <span class="text-xs text-slate-400">Contenido (JSON)</span>
+          <textarea name="data" data-json required rows="8" spellcheck="false" class="campo font-mono text-xs" <%= activa ? '' : 'disabled' %>
+                    placeholder='{"sku": "ACM-200", "nombre": "Monitor", "precio": 899.9}'></textarea>
+        </label>
+        <button type="submit" class="boton w-full" <%= activa ? '' : 'disabled' %>>Guardar registro</button>
+        <p data-msg role="alert" class="text-xs text-rose-400"><%= activa ? '' : 'La organización está suspendida: no se pueden registrar datos.' %></p>
+        <p class="text-xs text-slate-500">Desde una app externa: <code class="text-slate-300">POST <%= publicUrl %>/api/data/collections/<%= collection.id %>/records</code> con el encabezado <code class="text-slate-300">x-api-key</code>.</p>
+      </form>
+
+      <!-- Registros -->
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="tabla">
+            <thead><tr><th>Registro</th><th>Contenido</th><th>Fecha</th><th class="text-right">Acciones</th></tr></thead>
+            <tbody>
+              <% if (records.length === 0) { %>
+                <tr><td colspan="4" class="text-center text-slate-500 py-8">La colección está vacía. Agrega el primer registro con el formulario.</td></tr>
+              <% } %>
+              <% records.forEach(r => { %>
+                <tr>
+                  <td class="font-mono text-[11px] text-slate-400 align-top"><%= r.id %></td>
+                  <td class="align-top"><pre class="font-mono text-[11px] text-slate-200 whitespace-pre-wrap break-all"><%= JSON.stringify(r.dataJson, null, 2) %></pre></td>
+                  <td class="text-slate-400 align-top whitespace-nowrap"><%= fecha(r.createdAt) %></td>
+                  <td class="text-right align-top">
+                    <form data-api="/api/data/collections/<%= collection.id %>/records/<%= r.id %>" data-method="DELETE" data-confirm="¿Eliminar el registro <%= r.id %>?">
+                      <button type="submit" class="boton-peligro">Eliminar</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

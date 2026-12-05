@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950">
+<head>
+  <%- include('../partials/head') %>
+</head>
+<body class="min-h-full flex flex-col font-sans antialiased text-slate-100">
+  <%- include('../partials/navbar') %>
+  <% const activa = tenant.status === 'active'; const fecha = (d) => new Date(d).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }); %>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Encabezado y acciones de la organización -->
+    <header class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div>
+        <a href="/tenants" class="enlace text-xs">&larr; Organizaciones</a>
+        <h1 class="text-2xl font-extrabold mt-1"><%= tenant.name %></h1>
+        <p class="text-sm text-slate-400">
+          <span class="font-mono"><%= tenant.subdomain %></span> · plan <span class="uppercase font-semibold"><%= tenant.plan %></span> ·
+          <span class="estado-<%= tenant.status %>"><%= activa ? 'activa' : 'suspendida' %></span>
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <form data-api="/api/tenants/<%= tenant.id %>/api-key" data-confirm="¿Generar una API key nueva? La anterior dejará de funcionar.">
+          <button type="submit" class="boton-sec"><%= tenant.hasApiKey ? 'Regenerar API key' : 'Generar API key' %></button>
+        </form>
+        <form data-api="/api/tenants/<%= tenant.id %>/status" data-method="PATCH"
+              data-confirm="<%= activa ? '¿Suspender la organización? Su API key dejará de funcionar y no podrá registrar datos.' : '¿Reactivar la organización?' %>">
+          <button type="submit" class="<%= activa ? 'boton-peligro' : 'boton-sec' %>"><%= activa ? 'Suspender' : 'Reactivar' %></button>
+        </form>
+      </div>
+    </header>
+
+    <% if (!activa) { %>
+      <p role="status" class="rounded-lg border border-rose-800 bg-rose-950/40 px-4 py-3 text-sm text-rose-200">
+        Organización suspendida: no se pueden registrar usuarios, colecciones ni datos, y su API key responde 403.
+      </p>
+    <% } %>
+
+    <!-- Consumo medido -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Consumo medido">
+      <div class="tarjeta"><span class="text-xs text-slate-400 uppercase">Registros</span><p class="text-2xl font-extrabold"><%= usage.records %> <span class="text-xs font-normal text-slate-500">de <%= limits.maxRecordsPerTenant %></span></p></div>
+      <div class="tarjeta"><span class="text-xs text-slate-400 uppercase">Almacenamiento</span><p class="text-2xl font-extrabold"><%= usage.storageBytes < 1024 * 1024 ? (usage.storageBytes / 1024).toFixed(1) + ' KB' : usage.storageMb + ' MB' %></p></div>
+      <div class="tarjeta"><span class="text-xs text-slate-400 uppercase">Llamadas con API key</span><p class="text-2xl font-extrabold"><%= usage.apiCalls %></p></div>
+      <div class="tarjeta"><span class="text-xs text-slate-400 uppercase">Usuarios</span><p class="text-2xl font-extrabold"><%= users.length %></p></div>
+    </section>
+
+    <!-- Uso de la API con la API key -->
+    <section class="tarjeta">
+      <h2 class="text-base font-bold">Acceso por API</h2>
+      <p class="text-sm text-slate-400">
+        <%= tenant.hasApiKey ? 'La organización usa su API key en el encabezado x-api-key. Solo da acceso a /api/data de esta organización.' : 'La organización aún no tiene API key: genérala con el botón de arriba.' %>
+      </p>
+      <pre class="bg-slate-950 border border-slate-800 rounded-md p-3 text-xs overflow-x-auto"><code>curl -H "x-api-key: TU_API_KEY" <%= publicUrl %>/api/data/collections
+curl -X POST -H "x-api-key: TU_API_KEY" -H "Content-Type: application/json" \
+     -d '{"data": {"sku": "A1", "precio": 10}}' <%= publicUrl %>/api/data/collections/ID_COLECCION/records</code></pre>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <!-- Colecciones -->
+      <section class="tarjeta">
+        <h2 class="text-base font-bold">Colecciones de datos</h2>
+        <table class="tabla">
+          <thead><tr><th>Colección</th><th>Registros</th><th class="text-right">Acciones</th></tr></thead>
+          <tbody>
+            <% if (collections.length === 0) { %><tr><td colspan="3" class="text-slate-500">Sin colecciones todavía.</td></tr><% } %>
+            <% collections.forEach(c => { %>
+              <tr>
+                <td><a href="/collections/<%= c.id %>" class="enlace font-semibold"><%= c.name %></a><span class="block font-mono text-[11px] text-slate-500"><%= c.id %></span></td>
+                <td class="font-mono"><%= recordCounts[c.id] || 0 %></td>
+                <td class="text-right">
+                  <form data-api="/api/data/collections/<%= c.id %>" data-method="DELETE"
+                        data-confirm="¿Eliminar la colección <%= c.name %> y sus <%= recordCounts[c.id] || 0 %> registros?">
+                    <button type="submit" class="boton-peligro">Eliminar</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <form data-api="/api/data/collections" class="pt-2 space-y-2">
+          <input type="hidden" name="tenantId" value="<%= tenant.id %>">
+          <div class="flex gap-2">
+            <label class="sr-only" for="col-name">Nombre de la colección</label>
+            <input id="col-name" name="name" required pattern="[A-Za-z0-9_\-]{2,40}" placeholder="productos" class="campo" <%= activa ? '' : 'disabled' %>>
+            <button type="submit" class="boton whitespace-nowrap" <%= activa ? '' : 'disabled' %>>Crear colección</button>
+          </div>
+          <p data-msg role="alert" class="text-xs text-rose-400"></p>
+        </form>
+      </section>
+
+      <!-- Usuarios y roles -->
+      <section class="tarjeta">
+        <h2 class="text-base font-bold">Usuarios y roles</h2>
+        <table class="tabla">
+          <thead><tr><th>Usuario</th><th>Rol</th></tr></thead>
+          <tbody>
+            <% if (users.length === 0) { %><tr><td colspan="2" class="text-slate-500">Sin usuarios todavía.</td></tr><% } %>
+            <% users.forEach(u => { %>
+              <tr>
+                <td><span class="font-semibold"><%= u.name %></span><span class="block text-[11px] text-slate-500"><%= u.email %></span></td>
+                <td>
+                  <form data-api="/api/users/<%= u.id %>/role" data-method="PATCH" class="flex gap-2">
+                    <label class="sr-only" for="role-<%= u.id %>">Rol de <%= u.name %></label>
+                    <select id="role-<%= u.id %>" name="role" class="campo py-1 text-xs" <%= activa ? '' : 'disabled' %>>
+                      <% roles.forEach(r => { %><option value="<%= r %>" <%= r === u.role ? 'selected' : '' %>><%= r %></option><% }) %>
+                    </select>
+                    <button type="submit" class="boton-sec" <%= activa ? '' : 'disabled' %>>Guardar</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <form data-api="/api/users" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+          <input type="hidden" name="tenantId" value="<%= tenant.id %>">
+          <input name="name" required minlength="2" placeholder="Nombre" aria-label="Nombre" class="campo" <%= activa ? '' : 'disabled' %>>
+          <input name="email" type="email" required placeholder="correo@empresa.com" aria-label="Email" class="campo" <%= activa ? '' : 'disabled' %>>
+          <select name="role" aria-label="Rol" class="campo" <%= activa ? '' : 'disabled' %>>
+            <% roles.forEach(r => { %><option value="<%= r %>" <%= r === 'viewer' ? 'selected' : '' %>><%= r %></option><% }) %>
+          </select>
+          <button type="submit" class="boton" <%= activa ? '' : 'disabled' %>>Registrar usuario</button>
+          <p data-msg role="alert" class="text-xs text-rose-400 sm:col-span-2"></p>
+        </form>
+      </section>
+    </div>
+
+    <!-- Reportes de consumo -->
+    <section class="tarjeta">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h2 class="text-base font-bold">Reportes de consumo</h2>
+        <div class="flex gap-2">
+          <form data-api="/api/reports/generate" class="flex gap-2">
+            <input type="hidden" name="tenantId" value="<%= tenant.id %>">
+            <label class="sr-only" for="rep-title">Título del reporte</label>
+            <input id="rep-title" name="title" maxlength="120" placeholder="Título (opcional)" class="campo py-1.5 text-xs">
+            <button type="submit" class="boton whitespace-nowrap">Generar reporte</button>
+          </form>
+          <a href="/api/reports/export/<%= tenant.id %>" class="boton-sec whitespace-nowrap self-center">Exportar JSON</a>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500">Cada reporte guarda el consumo medido en ese momento: almacenamiento real de los registros y llamadas hechas con la API key.</p>
+      <table class="tabla">
+        <thead><tr><th>Reporte</th><th>Almacenamiento</th><th>Llamadas API</th><th>Fecha</th></tr></thead>
+        <tbody>
+          <% if (reports.length === 0) { %><tr><td colspan="4" class="text-slate-500">Sin reportes todavía.</td></tr><% } %>
+          <% reports.forEach(r => { %>
+            <tr><td class="font-semibold"><%= r.title %></td><td class="font-mono"><%= r.storageMb %> MB</td><td class="font-mono"><%= r.apiCalls %></td><td class="text-slate-400"><%= fecha(r.createdAt) %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

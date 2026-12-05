@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950">
+<head>
+  <%- include('../partials/head') %>
+</head>
+<body class="min-h-full flex flex-col font-sans antialiased text-slate-100">
+  <%- include('../partials/navbar') %>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <header>
+      <h1 class="text-2xl font-extrabold">Organizaciones</h1>
+      <p class="text-sm text-slate-400">Cada organización (tenant) tiene sus propios usuarios, colecciones de datos, API key y reportes de consumo.</p>
+    </header>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+      <!-- Alta de organización: la API key se muestra una sola vez al crearla -->
+      <form data-api="/api/tenants" class="tarjeta">
+        <h2 class="text-base font-bold">Registrar organización</h2>
+        <label class="block space-y-1">
+          <span class="text-xs text-slate-400">Nombre</span>
+          <input name="name" required minlength="2" maxlength="80" placeholder="Initech S.A.C." class="campo">
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs text-slate-400">Subdominio</span>
+          <input name="subdomain" required pattern="[a-z0-9][a-z0-9\-]{1,30}[a-z0-9]" placeholder="initech" class="campo">
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs text-slate-400">Plan</span>
+          <select name="plan" class="campo">
+            <% plans.forEach(p => { %><option value="<%= p %>"><%= p %></option><% }) %>
+          </select>
+        </label>
+        <button type="submit" class="boton w-full">Registrar</button>
+        <p data-msg role="alert" class="text-xs text-rose-400"></p>
+      </form>
+
+      <!-- Listado -->
+      <div class="xl:col-span-2 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="tabla">
+            <thead>
+              <tr><th>Organización</th><th>Subdominio</th><th>Plan</th><th>Estado</th><th>Llamadas API</th><th class="text-right">Acciones</th></tr>
+            </thead>
+            <tbody>
+              <% if (tenants.length === 0) { %>
+                <tr><td colspan="6" class="text-center text-slate-500 py-8">Aún no hay organizaciones. Registra la primera con el formulario.</td></tr>
+              <% } %>
+              <% tenants.forEach(t => { %>
+                <tr>
+                  <td><a href="/tenants/<%= t.id %>" class="enlace font-semibold"><%= t.name %></a><span class="block font-mono text-[11px] text-slate-500"><%= t.id %></span></td>
+                  <td class="font-mono text-slate-400"><%= t.subdomain %></td>
+                  <td class="uppercase text-[11px] font-semibold"><%= t.plan %></td>
+                  <td><span class="estado-<%= t.status %>"><%= t.status === 'active' ? 'activa' : 'suspendida' %></span></td>
+                  <td class="font-mono"><%= t.apiCalls %></td>
+                  <td class="text-right">
+                    <div class="inline-flex gap-2">
+                      <a href="/tenants/<%= t.id %>" class="boton-sec">Ver</a>
+                      <form data-api="/api/tenants/<%= t.id %>/status" data-method="PATCH"
+                            data-confirm="<%= t.status === 'active' ? '¿Suspender ' + t.name + '? Su API key dejará de funcionar.' : '¿Reactivar ' + t.name + '?' %>">
+                        <button type="submit" class="<%= t.status === 'active' ? 'boton-peligro' : 'boton-sec' %>"><%= t.status === 'active' ? 'Suspender' : 'Reactivar' %></button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,56 +1,40 @@
+<%
+  const path = locals.currentPath || '/';
+  const navTenants = locals.navTenants || [];
+  const selectedTenant = locals.currentTenantId || '';
+  const link = (active) => `px-3 py-2 rounded-md text-sm font-medium transition ${active ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`;
+%>
 <nav class="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-50">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-16">
-      <!-- Logotipo e Identidad -->
-      <div class="flex items-center space-x-3">
-        <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-lg shadow-lg shadow-indigo-500/30">
-          B
-        </div>
-        <a href="/" class="font-extrabold text-xl tracking-tight hover:text-indigo-400 transition">
-          BaaS <span class="text-indigo-400 font-medium">Lite</span>
-        </a>
-        <div class="flex items-center space-x-2">
-          <span class="text-xs bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded border border-amber-500/40">
-            👑 Superadmin Mode
-          </span>
-          <span class="text-xs bg-indigo-500/20 text-indigo-300 font-semibold px-2 py-0.5 rounded border border-indigo-500/40">
-            🏢 Selector de Organización
-          </span>
-        </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+      <!-- Logotipo -->
+      <a href="/" class="flex items-center gap-3 hover:opacity-90">
+        <span class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-lg">B</span>
+        <span class="font-extrabold text-xl tracking-tight">BaaS <span class="text-indigo-400 font-medium">Lite</span></span>
+      </a>
+
+      <!-- Secciones del panel -->
+      <div class="flex items-center gap-1">
+        <a href="/" class="<%= link(path === '/') %>">Panel</a>
+        <a href="/tenants" class="<%= link(path.startsWith('/tenants') || path.startsWith('/collections')) %>">Organizaciones</a>
       </div>
 
-      <!-- Navegación de Módulos del Equipo -->
-      <div class="hidden md:flex items-center space-x-1">
-        <a href="/" class="px-3 py-2 rounded-md text-sm font-medium bg-slate-800 text-white">
-          📊 Dashboard
-        </a>
-        <a href="/api/tenants" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          🏢 Tenants
-        </a>
-        <a href="/api/data/collections" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          💾 Data
-        </a>
-        <a href="/api/users" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          👥 Usuarios
-        </a>
-        <a href="/api/reports" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          📈 Reportes
-        </a>
-      </div>
-
-      <!-- Estado y Enlace API -->
-      <div class="flex items-center space-x-3">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950 text-emerald-300 border border-emerald-800">
-          <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
-          <%= locals.stats && stats.dbEngine ? stats.dbEngine : 'PostgreSQL' %>
+      <!-- Selector de organización, motor de base y sesión -->
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="sr-only" for="nav-tenant">Ir a una organización</label>
+        <select id="nav-tenant" data-nav class="bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-xs text-slate-200 max-w-[12rem]">
+          <option value="">Ir a una organización…</option>
+          <% navTenants.forEach(t => { %>
+            <option value="/tenants/<%= t.id %>" <%= t.id === selectedTenant ? 'selected' : '' %>><%= t.name %><%= t.status !== 'active' ? ' (suspendida)' : '' %></option>
+          <% }) %>
+        </select>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-950 text-emerald-300 border border-emerald-800" title="Motor de base de datos">
+          <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-400 rounded-full"></span>
+          <%= locals.dbEngine || 'PostgreSQL' %>
         </span>
-        <a href="/api/health" target="_blank" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-md font-medium transition shadow-sm">
-          API Health
-        </a>
+        <a href="/api/health" target="_blank" class="boton-sec">API Health</a>
         <form method="post" action="/logout">
-          <button type="submit" class="text-xs border border-slate-700 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-md font-medium transition">
-            Cerrar sesión
-          </button>
+          <button type="submit" class="boton-sec">Cerrar sesión</button>
         </form>
       </div>
     </div>

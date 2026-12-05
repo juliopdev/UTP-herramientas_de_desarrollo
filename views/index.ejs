@@ -3,31 +3,25 @@
 <head>
   <%- include('partials/head') %>
 </head>
-<body class="h-full flex flex-col font-sans antialiased text-slate-100 selection:bg-indigo-500 selection:text-white">
+<body class="min-h-full flex flex-col font-sans antialiased text-slate-100 selection:bg-indigo-500 selection:text-white">
 
   <!-- Navbar compartido -->
   <%- include('partials/navbar') %>
 
-  <!-- Contenido Principal -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    
-    <!-- Hero Header -->
-    <div class="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-xl">
+
+    <!-- Encabezado -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800/80 rounded-2xl p-6 sm:p-8">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div>
-          <div class="inline-flex items-center space-x-2 text-xs font-semibold text-indigo-400 bg-indigo-950/60 border border-indigo-800/40 px-3 py-1 rounded-full mb-3">
-            <span>🚀 10 Semanas de Desarrollo Colaborativo</span>
-          </div>
-          <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
-            Panel de Control Superadmin
-          </h1>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white">Panel del superadmin</h1>
           <p class="text-slate-400 text-sm mt-2 max-w-2xl">
-            Plataforma universitaria Backend-as-a-Service (BaaS) con persistencia SQLite y resolución estratégica de conflictos en Git.
+            Backend-as-a-Service multi-tenant: cada organización guarda sus datos en colecciones JSON y los consume por API con su propia API key.
           </p>
         </div>
         <div class="flex items-center gap-3">
           <div class="text-right">
-            <span class="block text-xs text-slate-400">Estado del Sistema</span>
+            <span class="block text-xs text-slate-400">Estado</span>
             <span class="text-sm font-bold text-emerald-400">● <%= stats.systemStatus %></span>
           </div>
           <div class="h-10 w-px bg-slate-800"></div>
@@ -39,146 +33,72 @@
       </div>
     </div>
 
-    <!-- Tarjetas de Métricas Globales (Owner) -->
+    <!-- Métricas globales -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      <!-- Métrica 1: Tenants -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tenants Registrados</span>
-          <span class="p-2 bg-indigo-950/80 text-indigo-400 rounded-lg text-lg">🏢</span>
-        </div>
+      <a href="/tenants" class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-600 transition">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Organizaciones</span>
         <div class="mt-4 flex items-baseline">
           <span class="text-3xl font-extrabold text-white"><%= stats.totalTenants %></span>
-          <span class="ml-2 text-xs font-medium text-emerald-400">(<%= stats.activeTenants %> activos)</span>
+          <span class="ml-2 text-xs font-medium text-emerald-400">(<%= stats.activeTenants %> activas)</span>
         </div>
-        <span class="text-xs text-slate-500 mt-2 block">Módulo Integrante 1</span>
+      </a>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Usuarios</span>
+        <div class="mt-4 text-3xl font-extrabold text-white"><%= stats.totalUsers %></div>
       </div>
-
-      <!-- Métrica 2: Usuarios -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Usuarios Asignados</span>
-          <span class="p-2 bg-purple-950/80 text-purple-400 rounded-lg text-lg">👥</span>
-        </div>
-        <div class="mt-4 flex items-baseline">
-          <span class="text-3xl font-extrabold text-white"><%= stats.totalUsers %></span>
-          <span class="ml-2 text-xs text-slate-400">en tenants</span>
-        </div>
-        <span class="text-xs text-slate-500 mt-2 block">Módulo Integrante 3</span>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Reportes de consumo</span>
+        <div class="mt-4 text-3xl font-extrabold text-white"><%= stats.totalReports %></div>
       </div>
-
-      <!-- Métrica 3: Reportes -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Reportes Generados</span>
-          <span class="p-2 bg-amber-950/80 text-amber-400 rounded-lg text-lg">📈</span>
-        </div>
-        <div class="mt-4 flex items-baseline">
-          <span class="text-3xl font-extrabold text-white"><%= stats.totalReports %></span>
-          <span class="ml-2 text-xs text-slate-400">analíticas</span>
-        </div>
-        <span class="text-xs text-slate-500 mt-2 block">Módulo Integrante 4</span>
-      </div>
-
-      <!-- Métrica 4: Motor BD -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Motor de Datos</span>
-          <span class="p-2 bg-emerald-950/80 text-emerald-400 rounded-lg text-lg">💾</span>
-        </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Base de datos</span>
         <div class="mt-4">
           <span class="text-xl font-bold text-white"><%= stats.dbEngine %></span>
           <span class="block text-xs font-mono text-slate-400 truncate mt-1"><%= stats.dbHost %></span>
         </div>
-        <span class="text-xs text-slate-500 mt-2 block">Drizzle ORM</span>
       </div>
     </div>
 
-    <!-- Formularios de registro: cada integrante edita SOLO su parcial -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <!-- Registro rápido: cada formulario envía a la API (public/js/app.js) -->
+    <section aria-label="Registro rápido" class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <%- include('partials/form-tenants') %>
       <%- include('partials/form-users') %>
       <%- include('partials/form-data') %>
       <%- include('partials/form-reports') %>
-    </div>
+    </section>
 
-    <!-- Listado de Tenants Actuales -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <!-- Organizaciones -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
       <div class="p-5 border-b border-slate-800 flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-white">Tenants Registrados (Organizaciones)</h2>
-          <p class="text-xs text-slate-400">Datos cargados desde la base de datos SQLite.</p>
+          <h2 class="text-base font-bold text-white">Organizaciones</h2>
+          <p class="text-xs text-slate-400">Datos leídos de <%= stats.dbEngine %>.</p>
         </div>
-        <a href="/api/tenants" target="_blank" class="text-xs font-medium text-indigo-400 hover:text-indigo-300">
-          Ver JSON API &rarr;
-        </a>
+        <a href="/tenants" class="enlace text-xs font-medium">Gestionar organizaciones &rarr;</a>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs text-slate-300">
-          <thead class="bg-slate-950/70 text-slate-400 uppercase font-semibold border-b border-slate-800">
-            <tr>
-              <th class="px-5 py-3">ID</th>
-              <th class="px-5 py-3">Organización</th>
-              <th class="px-5 py-3">Subdominio</th>
-              <th class="px-5 py-3">Plan</th>
-              <th class="px-5 py-3">Estado</th>
-              <th class="px-5 py-3">Fecha Alta</th>
-            </tr>
+        <table class="tabla">
+          <thead>
+            <tr><th>Organización</th><th>Subdominio</th><th>Plan</th><th>Estado</th><th>Fecha de alta</th></tr>
           </thead>
-          <tbody class="divide-y divide-slate-800/60">
+          <tbody>
             <% tenants.forEach(t => { %>
-              <tr class="hover:bg-slate-800/40 transition">
-                <td class="px-5 py-3 font-mono text-slate-400"><%= t.id %></td>
-                <td class="px-5 py-3 font-semibold text-white"><%= t.name %></td>
-                <td class="px-5 py-3 font-mono text-indigo-300"><%= t.subdomain %>.baas.local</td>
-                <td class="px-5 py-3">
-                  <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold uppercase <%= t.plan === 'enterprise' ? 'bg-purple-950 text-purple-300 border border-purple-800' : 'bg-slate-800 text-slate-300' %>">
-                    <%= t.plan %>
-                  </span>
-                </td>
-                <td class="px-5 py-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-950 text-emerald-300 border border-emerald-800/80">
-                    <%= t.status %>
-                  </span>
-                </td>
-                <td class="px-5 py-3 text-slate-500 font-mono"><%= new Date(t.createdAt).toLocaleDateString() %></td>
+              <tr>
+                <td><a href="/tenants/<%= t.id %>" class="enlace font-semibold"><%= t.name %></a></td>
+                <td class="font-mono text-slate-400"><%= t.subdomain %></td>
+                <td class="uppercase text-[11px] font-semibold"><%= t.plan %></td>
+                <td><span class="estado-<%= t.status %>"><%= t.status === 'active' ? 'activa' : 'suspendida' %></span></td>
+                <td class="text-slate-500 font-mono"><%= new Date(t.createdAt).toLocaleDateString('es-PE') %></td>
               </tr>
             <% }) %>
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
 
   </main>
 
   <!-- Footer compartido -->
   <%- include('partials/footer') %>
-
-  <!-- Envía cada <form data-api="..."> a la API como JSON y recarga el panel -->
-  <script>
-    // Cada form[data-api] se envía como JSON a la API. Sin sesión (401) se vuelve a /login.
-    document.querySelectorAll('form[data-api]').forEach((form) => {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const body = Object.fromEntries(new FormData(form));
-        form.querySelectorAll('input[type=number]').forEach((i) => { body[i.name] = Number(i.value); });
-        const res = await fetch(form.dataset.api, {
-          method: form.dataset.method || 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-        if (res.status === 401) return location.assign('/login?next=' + encodeURIComponent(location.pathname));
-        const json = await res.json().catch(() => ({}));
-        if (res.ok) {
-          // La API key de un tenant nuevo se muestra una sola vez
-          if (json.apiKey) window.prompt('API key de la organización (cópiala ahora, no se volverá a mostrar):', json.apiKey);
-          return location.reload();
-        }
-        const msg = form.querySelector('[data-msg]');
-        if (msg) msg.textContent = json.message || json.error || `Error ${res.status}`;
-      });
-    });
-  </script>
-
 </body>
 </html>
