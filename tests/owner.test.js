@@ -11,7 +11,7 @@ test('GET /api/health responde 200 con status ok y métricas', async () => {
   const { status, json } = await srv.request('GET', '/api/health');
   assert.equal(status, 200);
   assert.equal(json.status, 'ok');
-  assert.equal(json.database, 'connected');
+  assert.equal(json.database.status, 'connected');
   assert.ok(json.metrics.totalTenants >= 1, 'la BD de prueba debe venir sembrada');
 });
 

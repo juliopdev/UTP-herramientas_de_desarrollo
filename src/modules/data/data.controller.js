@@ -1,4 +1,4 @@
-import { db } from '../../db/index.js';
+import { db, newId } from '../../db/index.js';
 import { collections, records } from '../../db/schema.js';
 import { eq } from 'drizzle-orm';
 
@@ -18,11 +18,11 @@ export const dataController = {
     try {
       const { tenantId, name, schema } = req.body;
       const newCol = {
-        id: `col-${Date.now()}`,
+        id: newId('col'),
         tenantId: tenantId || 'tenant-001',
         name: name || 'items',
-        schemaJson: JSON.stringify(schema || {}),
-        createdAt: new Date().toISOString()
+        schemaJson: schema || {},
+        createdAt: new Date()
       };
       await db.insert(collections).values(newCol);
       res.status(201).json({ success: true, data: newCol });
@@ -37,11 +37,11 @@ export const dataController = {
       const { collectionId } = req.params;
       const { tenantId, data } = req.body;
       const newRec = {
-        id: `rec-${Date.now()}`,
+        id: newId('rec'),
         collectionId,
         tenantId: tenantId || 'tenant-001',
-        dataJson: JSON.stringify(data || {}),
-        createdAt: new Date().toISOString()
+        dataJson: data || {},
+        createdAt: new Date()
       };
       await db.insert(records).values(newRec);
       res.status(201).json({ success: true, data: newRec });

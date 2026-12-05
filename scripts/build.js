@@ -34,7 +34,7 @@ console.log(`✔ ${views.length} plantillas EJS compiladas`);
 // 3. Semillero JSON válido y con las colecciones mínimas
 try {
   const seed = JSON.parse(fs.readFileSync('data/initialData.json', 'utf8'));
-  for (const key of ['tenants', 'users', 'reports']) {
+  for (const key of ['tenants', 'collections', 'records', 'users', 'reports']) {
     if (!Array.isArray(seed[key])) fail(`data/initialData.json no tiene el arreglo "${key}"`);
   }
   console.log('✔ data/initialData.json válido');

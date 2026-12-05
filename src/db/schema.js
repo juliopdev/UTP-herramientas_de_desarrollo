@@ -1,71 +1,66 @@
-import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
+import { pgTable, text, integer, doublePrecision, jsonb, timestamp, unique } from 'drizzle-orm/pg-core';
+
+const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
 /**
- * Tabla de Organizaciones / Tenants (Módulo Integrante 1)
+ * Organizaciones (tenants). api_key_hash guarda solo el hash SHA-256 de la clave de API;
+ * api_calls cuenta las peticiones hechas con esa clave (consumo medido).
  */
-export const tenants = sqliteTable('tenants', {
+export const tenants = pgTable('tenants', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   subdomain: text('subdomain').notNull().unique(),
-  status: text('status').default('active'),
-  plan: text('plan').default('starter'),
-  createdAt: text('created_at').notNull()
+  status: text('status').notNull().default('active'),
+  plan: text('plan').notNull().default('starter'),
+  apiKeyHash: text('api_key_hash'),
+  apiCalls: integer('api_calls').notNull().default(0),
+  createdAt: createdAt()
 });
 
 /**
- * Tabla de Colecciones Dinámicas (Módulo Integrante 2)
+ * Colecciones dinámicas de cada tenant.
  */
-export const collections = sqliteTable('collections', {
+export const collections = pgTable('collections', {
   id: text('id').primaryKey(),
-  tenantId: text('tenant_id').notNull(),
+  tenantId: text('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
-  schemaJson: text('schema_json'),
-  createdAt: text('created_at').notNull()
+  schemaJson: jsonb('schema_json').notNull().default({}),
+  createdAt: createdAt()
+}, (t) => [unique('collections_tenant_name').on(t.tenantId, t.name)]);
+
+/**
+ * Registros no-code: el contenido de cada registro es un documento JSON.
+ */
+export const records = pgTable('records', {
+  id: text('id').primaryKey(),
+  collectionId: text('collection_id').notNull().references(() => collections.id, { onDelete: 'cascade' }),
+  tenantId: text('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+  dataJson: jsonb('data_json').notNull(),
+  createdAt: createdAt()
 });
 
 /**
- * Tabla de Registros No-Code (Módulo Integrante 2)
+ * Usuarios y roles de cada tenant: el email es único dentro de la organización.
  */
-export const records = sqliteTable('records', {
+export const users = pgTable('users', {
   id: text('id').primaryKey(),
-  collectionId: text('collection_id').notNull(),
-  tenantId: text('tenant_id').notNull(),
-  dataJson: text('data_json').notNull(),
-  createdAt: text('created_at').notNull()
-});
-
-/**
- * Tabla de Usuarios y Roles (Módulo Integrante 3)
- */
-export const users = sqliteTable('users', {
-  id: text('id').primaryKey(),
-  tenantId: text('tenant_id').notNull(),
+  tenantId: text('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   email: text('email').notNull(),
-  role: text('role').default('viewer'),
-  status: text('status').default('active'),
-  createdAt: text('created_at').notNull()
-});
+  role: text('role').notNull().default('viewer'),
+  status: text('status').notNull().default('active'),
+  createdAt: createdAt()
+}, (t) => [unique('users_tenant_email').on(t.tenantId, t.email)]);
 
 /**
- * Tabla de Reportes y Consumo (Módulo Integrante 4)
+ * Reportes de consumo de cada tenant.
  */
-export const reports = sqliteTable('reports', {
+export const reports = pgTable('reports', {
   id: text('id').primaryKey(),
-  tenantId: text('tenant_id').notNull(),
+  tenantId: text('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
   title: text('title').notNull(),
-  storageMb: real('storage_mb').default(0),
-  apiCalls: integer('api_calls').default(0),
-  status: text('status').default('generated'),
-  createdAt: text('created_at').notNull()
-});
-
-/**
- * Tabla de Métricas del Sistema (Módulo Owner)
- */
-export const systemMetrics = sqliteTable('system_metrics', {
-  id: text('id').primaryKey(),
-  metricKey: text('metric_key').notNull().unique(),
-  metricValue: text('metric_value').notNull(),
-  updatedAt: text('updated_at').notNull()
+  storageMb: doublePrecision('storage_mb').notNull().default(0),
+  apiCalls: integer('api_calls').notNull().default(0),
+  status: text('status').notNull().default('generated'),
+  createdAt: createdAt()
 });

@@ -1,4 +1,4 @@
-import { db } from '../../db/index.js';
+import { db, newId } from '../../db/index.js';
 import { tenants } from '../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { desc } from 'drizzle-orm';
@@ -17,7 +17,7 @@ export const tenantsController = {
   // Obtener tenant por ID
   async getById(req, res) {
     try {
-      const tenant = await db.select().from(tenants).where(eq(tenants.id, req.params.id)).get();
+      const [tenant] = await db.select().from(tenants).where(eq(tenants.id, req.params.id)).limit(1);
       if (!tenant) return res.status(404).json({ success: false, message: 'Tenant no encontrado' });
       res.json({ success: true, data: tenant });
     } catch (error) {
@@ -34,14 +34,14 @@ export const tenantsController = {
         return res.status(400).json({ success: false, message: 'Subdominio inválido: usa minúsculas, números y guiones (3 a 32 caracteres).' });
       }
       const newTenant = {
-        id: `tenant-${Date.now()}`,
+        id: newId('tenant'),
         name: name || 'Nueva Organización',
         subdomain: subdomain || `sub-${Date.now()}`,
         status: 'active',
         plan: plan || 'starter',
-        createdAt: new Date().toISOString()
+        createdAt: new Date()
       }
-      const existing = await db.select().from(tenants).where(eq(tenants.subdomain, subdomain)).get();
+      const [existing] = await db.select().from(tenants).where(eq(tenants.subdomain, newTenant.subdomain)).limit(1);
       if (existing) {
         return res.status(400).json({ success: false, message: 'El subdominio ya está en uso' });
       };
@@ -56,7 +56,7 @@ export const tenantsController = {
   async toggleStatus(req, res) {
     try {
       const { id } = req.params;
-      const current = await db.select().from(tenants).where(eq(tenants.id, id)).get();
+      const [current] = await db.select().from(tenants).where(eq(tenants.id, id)).limit(1);
       if (!current) return res.status(404).json({ success: false, message: 'No encontrado' });
       const nextStatus = current.status === 'active' ? 'suspended' : 'active';
       await db.update(tenants).set({ status: nextStatus }).where(eq(tenants.id, id));
