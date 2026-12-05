@@ -17,10 +17,12 @@
 
 | | |
 | :--- | :--- |
-| **URL pública (Netlify)** | 👉 **<https://bass-lite.netlify.app>** |
+| **URL pública (Render, contenedor Docker)** | 👉 **<https://baas-lite.onrender.com>** |
 | **Health check** | `/api/health` |
 | **Versión** | `v3.0.0` — Avance 3 (release etiquetado en GitHub) |
-| **Publicación** | Automática desde `main` (cada merge a `main` dispara un deploy en Netlify) |
+| **Base de datos** | PostgreSQL en Neon (nube) |
+| **Publicación** | Automática desde `main`: Render despliega solo cuando el CI (`build-test` y `docker`) está en verde |
+| **URL anterior** | <https://bass-lite.netlify.app> redirige (301) a Render |
 
 > ⚠️ En Netlify la base SQLite vive en `/tmp` (disco efímero de la función serverless): se re-inicializa con `data/initialData.json` en cada arranque en frío. Es una demo; la persistencia real se obtiene ejecutando el proyecto en local.
 
@@ -131,11 +133,12 @@ El servidor estará disponible de inmediato en:
 
 ---
 
-## ☁️ Despliegue en Netlify
+## ☁️ Despliegue en Render + Neon
 
-1. Conectar el repositorio en Netlify (*Add new site → Import from Git*) y elegir la rama de producción `main`.
-2. Netlify lee `netlify.toml` (no requiere comando de build ni variables adicionales).
-3. Todas las rutas se redirigen a la función `netlify/functions/api.js`, que monta la misma app Express (`/`, `/api/health`, `/api/tenants`, `/api/data`, `/api/users`, `/api/reports`).
+1. **Base de datos**: proyecto en [Neon](https://neon.tech) (región AWS US East 1). Su cadena de conexión es `DATABASE_URL`.
+2. **Servicio**: en Render, *New → Blueprint* con este repositorio. `render.yaml` define un servicio web con runtime **Docker** (usa el `Dockerfile`), plan Free en Virginia, health check en `/api/health` y `autoDeployTrigger: checksPass`.
+3. **Variables de entorno** (en el panel de Render, nunca en el repositorio): `DATABASE_URL` y `ADMIN_PASSWORD`; `SESSION_SECRET` la genera Render y `NODE_ENV=production` viene en `render.yaml`.
+4. Cada merge a `main` dispara el CI; cuando `build-test` y `docker` terminan en verde, Render construye la imagen y la despliega.
 
 ---
 

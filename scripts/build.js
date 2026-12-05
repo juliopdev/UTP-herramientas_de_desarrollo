@@ -15,8 +15,8 @@ function walk(dir, ext) {
   });
 }
 
-// 1. Sintaxis de todo el JavaScript del servidor y de la función de Netlify
-const jsFiles = [...walk('src', '.js'), ...walk('netlify', '.js'), ...walk('scripts', '.js')];
+// 1. Sintaxis de todo el JavaScript del servidor y de los scripts
+const jsFiles = [...walk('src', '.js'), ...walk('scripts', '.js')];
 for (const file of jsFiles) {
   const r = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
   if (r.status !== 0) fail(`Sintaxis inválida en ${file}\n${r.stderr}`);
