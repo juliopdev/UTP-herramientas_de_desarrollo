@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 
 export const usersController = {
   // Listar usuarios
-  async list(req, res) {
+  async list(req, res, next) {
     try {
       const { tenantId } = req.query;
       const query = tenantId
@@ -13,12 +13,12 @@ export const usersController = {
       const allUsers = await query;
       res.json({ success: true, data: allUsers });
     } catch (error) {
-      res.status(500).json({ success: false, error: error.message });
+      next(error); // lo responde el manejador central de errores
     }
   },
 
   // Crear nuevo usuario del tenant
-  async create(req, res) {
+  async create(req, res, next) {
     try {
       const { tenantId, name, email, role } = req.body;
 
@@ -47,11 +47,11 @@ export const usersController = {
       await db.insert(users).values(newUser);
       res.status(201).json({ success: true, data: newUser });
     } catch (error) {
-      res.status(500).json({ success: false, error: error.message });
+      next(error); // lo responde el manejador central de errores
     }
   },
 
-  async updateRole(req, res) {
+  async updateRole(req, res, next) {
     try {
       const { id } = req.params;
       const { role } = req.body;
@@ -66,7 +66,7 @@ export const usersController = {
       await db.update(users).set({ role }).where(eq(users.id, id));
       res.json({ success: true, message: `Rol actualizado a ${role}` });
     } catch (error) {
-      res.status(500).json({ success: false, error: error.message });
+      next(error); // lo responde el manejador central de errores
     }
   },
 };

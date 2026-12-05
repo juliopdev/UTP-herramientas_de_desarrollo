@@ -3,11 +3,16 @@ import cors from 'cors';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { apiRouter } from './routes.js';
+import { authRouter, authenticate } from './auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // La app se construye aquí y se exporta: server.js la pone a escuchar y los tests la levantan en un puerto libre.
 export const app = express();
+
+// Detrás del proxy de la plataforma (Render): permite leer la IP real y emitir la cookie Secure
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
 
 // Middlewares globales
 app.use(cors());
@@ -31,18 +36,29 @@ app.use((req, res, next) => {
   next();
 });
 
+// Inicio y cierre de sesión (públicos) y, a partir de aquí, todo exige sesión o API key
+app.use('/', authRouter);
+app.use(authenticate);
+
 // Cargar rutas
 app.use('/', apiRouter);
 
-// Manejo básico de 404
+// 404: JSON en la API y página propia en el resto
 app.use((req, res) => {
-  res.status(404).render('index', {
-    title: '404 - No Encontrado',
-    currentModule: '404',
-    stats: { totalTenants: 0, totalUsers: 0, totalReports: 0, systemStatus: '404' },
-    tenants: [],
-    users: [],
-    reports: [],
-    collections: []
-  });
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ success: false, error: `Ruta no encontrada: ${req.method} ${req.path}` });
+  }
+  res.status(404).render('error', { title: '404 - No encontrado', status: 404, message: 'La página que buscas no existe.' });
+});
+
+// Manejador central de errores: el detalle queda en el log del servidor; el cliente recibe un mensaje genérico
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(`[ERROR] ${req.method} ${req.originalUrl}:`, err);
+  const message = status === 400 && err.type === 'entity.parse.failed'
+    ? 'El cuerpo de la petición no es un JSON válido.'
+    : status < 500 ? err.message : 'Error interno del servidor.';
+  if (req.path.startsWith('/api/')) return res.status(status).json({ success: false, error: message });
+  res.status(status).render('error', { title: `${status} - Error`, status, message });
 });
