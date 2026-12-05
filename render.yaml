@@ -1,0 +1,22 @@
+# Blueprint de Render: describe el servicio de BaaS Lite como código.
+# En Render: New → Blueprint → este repositorio. Las claves con "sync: false" se piden una sola vez
+# en el panel y nunca se escriben aquí.
+services:
+  - type: web
+    name: baas-lite
+    runtime: docker                  # construye la imagen con el Dockerfile del repositorio
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: virginia                 # misma región que la base de Neon (us-east-1)
+    branch: main
+    healthCheckPath: /api/health     # Render solo da por bueno el despliegue si responde 200
+    autoDeployTrigger: checksPass    # despliega solo cuando el CI de main (build-test y docker) está en verde
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL            # cadena de conexión de Neon (PostgreSQL en la nube)
+        sync: false
+      - key: ADMIN_PASSWORD          # contraseña del panel del superadmin
+        sync: false
+      - key: SESSION_SECRET          # Render genera un valor aleatorio de 256 bits
+        generateValue: true
