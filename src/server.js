@@ -6,6 +6,9 @@ try {
   assertProductionConfig();
   await initDatabase();
   console.log(`🗄️  Conectado a ${dbInfo.engine} en ${dbInfo.host}`);
+  if (config.usingDefaultPassword) {
+    console.warn('⚠️  ADMIN_PASSWORD no está definida: en desarrollo la contraseña del panel es "admin".');
+  }
 } catch (error) {
   console.error('❌ No se pudo iniciar BaaS Lite:', error.message);
   process.exit(1);

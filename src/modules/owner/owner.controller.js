@@ -4,7 +4,7 @@ import { config } from '../../config.js';
 
 export const ownerController = {
   // Renderizar la vista principal del dashboard
-  async renderDashboard(req, res) {
+  async renderDashboard(req, res, next) {
     try {
       const allTenants = await db.select().from(tenants);
       const allUsers = await db.select().from(users);
@@ -32,8 +32,7 @@ export const ownerController = {
         collections: allCollections
       });
     } catch (error) {
-      console.error('Error en renderDashboard:', error);
-      res.status(500).send('Error interno del servidor');
+      next(error);
     }
   },
 

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body class="h-full flex items-center justify-center font-sans antialiased text-slate-100 px-4">
+  <main class="w-full max-w-sm space-y-6">
+    <div class="flex items-center justify-center gap-3">
+      <div class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-lg">B</div>
+      <h1 class="font-extrabold text-2xl tracking-tight">BaaS <span class="text-indigo-400 font-medium">Lite</span></h1>
+    </div>
+
+    <form method="post" action="/login" class="tarjeta">
+      <h2 class="font-semibold text-lg">Panel del superadmin</h2>
+      <p class="text-sm text-slate-400">Ingresa la contraseña de administración para continuar.</p>
+      <input type="hidden" name="next" value="<%= next %>">
+      <label class="block space-y-1">
+        <span class="text-sm text-slate-300">Contraseña</span>
+        <input type="password" name="password" required autofocus autocomplete="current-password" class="campo">
+      </label>
+      <% if (error) { %>
+        <p role="alert" class="text-sm text-rose-400"><%= error %></p>
+      <% } %>
+      <button type="submit" class="boton w-full">Iniciar sesión</button>
+    </form>
+
+    <p class="text-center text-xs text-slate-500">
+      Las organizaciones usan su API key (encabezado <code>x-api-key</code>) para acceder a <code>/api/data</code>.
+    </p>
+  </main>
+</body>
+</html>

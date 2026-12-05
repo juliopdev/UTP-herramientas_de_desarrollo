@@ -4,17 +4,17 @@ import { eq } from 'drizzle-orm';
 
 export const reportsController = {
   // Listar reportes
-  async list(req, res) {
+  async list(req, res, next) {
     try {
       const allReports = await db.select().from(reports);
       res.json({ success: true, data: allReports });
     } catch (error) {
-      res.status(500).json({ success: false, error: error.message });
+      next(error); // lo responde el manejador central de errores
     }
   },
 
   // Generar reporte
-  async generate(req, res) {
+  async generate(req, res, next) {
     try {
       const { tenantId, title, storageMb, apiCalls } = req.body;
       const storage = Number(storageMb);
@@ -34,12 +34,12 @@ export const reportsController = {
       await db.insert(reports).values(newReport);
       res.status(201).json({ success: true, data: newReport });
     } catch (error) {
-      res.status(500).json({ success: false, error: error.message });
+      next(error); // lo responde el manejador central de errores
     }
   },
 
   // Resumen de consumo
-  async getUsageSummary(req, res) {
+  async getUsageSummary(req, res, next) {
     try {
       const { tenantId } = req.params;
       const tenantReps = await db.select().from(reports).where(eq(reports.tenantId, tenantId));
@@ -51,12 +51,12 @@ export const reportsController = {
         summary: { totalReports: tenantReps.length, totalStorageMb: totalStorage, totalApiCalls: totalCalls }
       });
     } catch (error) {
-      res.status(500).json({ success: false, error: error.message });
+      next(error); // lo responde el manejador central de errores
     }
   },
 
   // Exportar reporte en JSON estructurado
-  async exportJson(req, res) {
+  async exportJson(req, res, next) {
     try {
       const { tenantId } = req.params;
       const tenantReps = await db.select().from(reports).where(eq(reports.tenantId, tenantId));
@@ -80,7 +80,7 @@ export const reportsController = {
       res.setHeader('Content-Type', 'application/json');
       res.json(exportData);
     } catch (error) {
-      res.status(500).json({ success: false, error: error.message });
+      next(error); // lo responde el manejador central de errores
     }
   },
 };

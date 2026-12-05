@@ -13,10 +13,7 @@ export const apiRouter = Router();
 // Módulo Superadmin / Owner
 apiRouter.use('/', ownerRouter);
 
-//SEMANA 1 
-apiRouter.use('/api/data',dataRouter);
-
-// ── Espacio reservado para registro de módulos del equipo ──
+// Módulos de la API REST
 apiRouter.use('/api/tenants', tenantsRouter);
 apiRouter.use('/api/data', dataRouter);
 apiRouter.use('/api/users', usersRouter);

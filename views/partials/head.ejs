@@ -1,0 +1,27 @@
+<!-- Cabecera común: metadatos, Tailwind y estilos compartidos -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <!-- TailwindCSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Estilos compartidos de los formularios de registro -->
+  <style type="text/tailwindcss">
+    .tarjeta { @apply bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3; }
+    .campo   { @apply w-full bg-slate-950 border border-slate-700 rounded-md px-3 py-2 text-sm text-slate-100; }
+    .boton   { @apply bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md; }
+  </style>
